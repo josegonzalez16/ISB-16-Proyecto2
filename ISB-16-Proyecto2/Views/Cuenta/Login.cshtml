@@ -1,0 +1,42 @@
+﻿@model ISB_16_Proyecto2.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+
+<section class="tarjeta-auth">
+    <h1>Pago digital</h1>
+    <p>Inicia sesión para continuar</p>
+
+    <div asp-validation-summary="ModelOnly" class="resumen-errores"></div>
+
+    <form asp-controller="Cuenta" asp-action="Login" method="post">
+        <div class="campo">
+            <label asp-for="Correo"></label>
+            <input asp-for="Correo" class="campo__input" placeholder="ana@ejemplo.com" />
+            <span asp-validation-for="Correo" class="campo__error"></span>
+        </div>
+
+        <div class="campo">
+            <label asp-for="Contrasena"></label>
+            <input asp-for="Contrasena" class="campo__input" />
+            <span asp-validation-for="Contrasena" class="campo__error"></span>
+        </div>
+
+        <div class="campo">
+            <label>
+                <input asp-for="Recordarme" /> Recordar mi sesión
+            </label>
+        </div>
+
+        <button type="submit" class="boton boton--primario">Iniciar sesión</button>
+    </form>
+
+    <p>
+        ¿No tienes una cuenta?
+        <a asp-controller="Cuenta" asp-action="Registro">Crear cuenta</a>
+    </p>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

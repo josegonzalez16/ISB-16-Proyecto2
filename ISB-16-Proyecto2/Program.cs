@@ -1,5 +1,6 @@
 using ISB_16_Proyecto2.Data;
 using ISB_16_Proyecto2.Models;
+using ISB_16_Proyecto2.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,7 +9,10 @@ var cadenaConexion = builder.Configuration.GetConnectionString("DefaultConnectio
     ?? throw new InvalidOperationException("No se encontró la cadena de conexión 'DefaultConnection'.");
 
 builder.Services.AddDbContext<PagoDigitalContext>(options =>
-    options.UseMySql(cadenaConexion, ServerVersion.AutoDetect(cadenaConexion)));
+    options.UseMySql(cadenaConexion, ServerVersion.AutoDetect(cadenaConexion))); 
+
+builder.Services.AddControllersWithViews();
+builder.Services.AddRazorPages();
 
 builder.Services.AddIdentity<Usuario, IdentityRole>(options =>
 {
@@ -26,6 +30,8 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Cuenta/Login";
     options.AccessDeniedPath = "/Cuenta/AccesoDenegado";
 });
+
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 var app = builder.Build();
 

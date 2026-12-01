@@ -12,6 +12,7 @@ namespace ISB_16_Proyecto2.ViewModels
         [DataType(DataType.Password)]
         [Display(Name = "Contraseña")]
         public string Contrasena { get; set; } = string.Empty;
+        public bool Recordarme { get; set; } = false;
 
     }
 }

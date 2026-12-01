@@ -1,0 +1,13 @@
+<section class="tarjeta-auth">
+    <h1>Acceso denegado</h1>
+    <p>Su perfil actual no tiene permisos para acceder a esta sección.</p>
+
+    @if (User.IsInRole("Conductor"))
+    {
+        <a asp-controller="Conductor" asp-action="Index" class="boton boton--secundario">Volver a mi panel</a>
+    }
+    else
+    {
+        <a asp-controller="Cliente" asp-action="Index" class="boton boton--secundario">Volver a mi panel</a>
+    }
+</section>

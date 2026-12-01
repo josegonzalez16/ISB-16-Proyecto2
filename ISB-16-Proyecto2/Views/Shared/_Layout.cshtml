@@ -1,0 +1,66 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Pago digital</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="encabezado">
+        <div class="encabezado__contenedor">
+            <div class="encabezado__marca">
+                @if (User.IsInRole("Conductor"))
+                {
+                    <a asp-controller="Conductor" asp-action="Index" class="encabezado__titulo">CONDUCTOR · Pago digital</a>
+                }
+                else if (User.IsInRole("Cliente"))
+                {
+                    <a asp-controller="Cliente" asp-action="Index" class="encabezado__titulo">Pago digital</a>
+                }
+                else
+                {
+                    <a asp-controller="Cuenta" asp-action="Login" class="encabezado__titulo">Pago digital</a>
+                }
+            </div>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <nav class="navegacion" aria-label="Menú principal">
+                    @if (User.IsInRole("Cliente"))
+                    {
+                        <a asp-controller="Cliente" asp-action="Index" class="navegacion__enlace">Inicio</a>
+                        <a asp-controller="Cliente" asp-action="Recargar" class="navegacion__enlace">Recargar</a>
+                        <a asp-controller="Cliente" asp-action="Pagar" class="navegacion__enlace">Pagar</a>
+                        <a asp-controller="Cliente" asp-action="Historial" class="navegacion__enlace">Historial</a>
+                    }
+                    else if (User.IsInRole("Conductor"))
+                    {
+                        <a asp-controller="Conductor" asp-action="Index" class="navegacion__enlace">Inicio</a>
+                        <a asp-controller="Conductor" asp-action="CrearCobro" class="navegacion__enlace">Crear cobro</a>
+                        <a asp-controller="Conductor" asp-action="MisCobros" class="navegacion__enlace">Mis cobros</a>
+                        <a asp-controller="Conductor" asp-action="Reportes" class="navegacion__enlace">Reportes</a>
+                    }
+
+                    <form asp-controller="Cuenta" asp-action="Logout" method="post" class="navegacion__logout">
+                        <button type="submit" class="boton boton--secundario">Cerrar sesión</button>
+                    </form>
+                </nav>
+            }
+
+            <span class="insignia-pruebas">Modo de pruebas · Dinero ficticio</span>
+        </div>
+    </header>
+
+    <main class="contenido-principal">
+        @RenderBody()
+    </main>
+
+    <footer class="pie-pagina">
+        <p>Sistema Web de Pago Digital · Entorno educativo sin dinero real</p>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
