@@ -1,7 +1,31 @@
-var builder = WebApplication.CreateBuilder(args);
+using ISB_16_Proyecto2.Data;
+using ISB_16_Proyecto2.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
-// Add services to the container.
-builder.Services.AddRazorPages();
+var builder = WebApplication.CreateBuilder(args);
+var cadenaConexion = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("No se encontró la cadena de conexión 'DefaultConnection'.");
+
+builder.Services.AddDbContext<PagoDigitalContext>(options =>
+    options.UseMySql(cadenaConexion, ServerVersion.AutoDetect(cadenaConexion)));
+
+builder.Services.AddIdentity<Usuario, IdentityRole>(options =>
+{
+    options.User.RequireUniqueEmail = true;
+    options.Password.RequiredLength = 8;
+    options.Password.RequireDigit = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireNonAlphanumeric = false;
+})
+    .AddEntityFrameworkStores<PagoDigitalContext>()
+    .AddDefaultTokenProviders();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Cuenta/Login";
+    options.AccessDeniedPath = "/Cuenta/AccesoDenegado";
+});
 
 var app = builder.Build();
 
@@ -16,11 +40,17 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseRouting();
-
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
-
+using (var scope = app.Services.CreateScope())
+{
+    await InicializadorRoles.SembrarRolesAsync(scope.ServiceProvider);
+}
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Cuenta}/{action=Login}/{id?}");
 app.Run();
