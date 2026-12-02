@@ -1,0 +1,77 @@
+@model CrearCobroViewModel
+@using ISB_16_Proyecto2.Models.Enums
+
+@{
+    ViewData["Title"] = "Crear cobro";
+    var culturaMoneda = System.Globalization.CultureInfo.GetCultureInfo("es-CR");
+    var claseEstado = Model.CobroCreado?.Estado switch
+    {
+        EstadoCobro.Pendiente => "estado-cobro--pendiente",
+        EstadoCobro.Pagado => "estado-cobro--pagado",
+        EstadoCobro.Validado => "estado-cobro--validado",
+        EstadoCobro.Expirado => "estado-cobro--expirado",
+        EstadoCobro.Cancelado => "estado-cobro--cancelado",
+        _ => "estado-cobro--expirado"
+    };
+    var expiracionUtc = Model.CobroCreado?.FechaExpiracion.ToUniversalTime()
+        .ToString("O", System.Globalization.CultureInfo.InvariantCulture);
+}
+
+<section class="flujo-cobro">
+    @if (TempData["MensajeExito"] is string mensajeExito)
+    {
+        <div class="alerta alerta--exito" role="alert">@mensajeExito</div>
+    }
+    @if (TempData["MensajeError"] is string mensajeError)
+    {
+        <div class="alerta alerta--error" role="alert">@mensajeError</div>
+    }
+
+    <section class="tarjeta-auth">
+        <h1>Crear cobro</h1>
+
+        <form asp-controller="Conductor" asp-action="CrearCobro" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="resumen-errores"></div>
+
+            <div class="campo">
+                <label asp-for="Monto"></label>
+                <input asp-for="Monto" type="number" min="1" max="50000" step="0.01" class="campo__input" />
+                <span asp-validation-for="Monto" class="campo__error"></span>
+                <small>Rango permitido: 1.00 a 50,000.00 colones.</small>
+            </div>
+
+            <div class="campo">
+                <label asp-for="Descripcion"></label>
+                <textarea asp-for="Descripcion" rows="3" class="campo__input"></textarea>
+                <span asp-validation-for="Descripcion" class="campo__error"></span>
+            </div>
+
+            <button type="submit" class="boton boton--primario">Generar código</button>
+        </form>
+    </section>
+
+    @if (Model.CobroCreado is not null)
+    {
+        <section class="tarjeta-cobro-generado" aria-labelledby="titulo-cobro-generado">
+            <h2 id="titulo-cobro-generado">Cobro generado</h2>
+            <p class="tarjeta-cobro-generado__codigo" aria-label="Código del cobro">@Model.CobroCreado.Codigo</p>
+            <p>@Model.CobroCreado.Descripcion</p>
+            <p class="tarjeta-cobro-generado__monto">@Model.CobroCreado.Monto.ToString("C2", culturaMoneda)</p>
+            <p>
+                <span class="estado-cobro @claseEstado">@Model.CobroCreado.Estado</span>
+            </p>
+            @if (Model.CobroCreado.Estado == EstadoCobro.Pendiente && expiracionUtc is not null)
+            {
+                <p class="tarjeta-cobro-generado__temporizador">
+                    Tiempo restante: <time data-expiracion="@expiracionUtc" data-estado="@Model.CobroCreado.Estado">Calculando...</time>
+                </p>
+            }
+        </section>
+    }
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/site.js" asp-append-version="true"></script>
+}

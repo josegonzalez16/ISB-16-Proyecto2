@@ -102,19 +102,24 @@ namespace ISB_16_Proyecto2.Controllers
 
         private IActionResult RedirigirSegunRol(string? rol)
         {
-            if (rol == "Conductor")
+            return rol switch
             {
-                return RedirectToAction("Index", "Conductor");
-            }
-
-            return RedirectToAction("Index", "Cliente");
+                "Cliente" => RedirectToAction("Index", "Cliente"),
+                "Conductor" => RedirectToAction("Index", "Conductor"),
+                _ => RedirectToAction(nameof(AccesoDenegado))
+            };
         }
 
         private IActionResult RedirigirSegunRolActual()
         {
+            if (User.IsInRole("Cliente"))
+            {
+                return RedirectToAction("Index", "Cliente");
+            }
+
             return User.IsInRole("Conductor")
                 ? RedirectToAction("Index", "Conductor")
-                : RedirectToAction("Index", "Cliente");
+                : RedirectToAction(nameof(AccesoDenegado));
         }
     }
 }

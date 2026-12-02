@@ -32,6 +32,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IRecargaService, RecargaService>();
+builder.Services.AddScoped<ICobroService, CobroService>();
 
 var app = builder.Build();
 
@@ -59,4 +61,5 @@ using (var scope = app.Services.CreateScope())
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Cuenta}/{action=Login}/{id?}");
+
 app.Run();

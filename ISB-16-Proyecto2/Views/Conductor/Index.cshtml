@@ -1,4 +1,88 @@
-<section>
-    <h1>Panel del Conductor</h1>
-    <p>Sesión iniciada como @User.Identity?.Name.</p>
+@model PanelConductorViewModel
+@using ISB_16_Proyecto2.Models.Enums
+
+@{
+    ViewData["Title"] = "Panel del conductor";
+    var culturaMoneda = System.Globalization.CultureInfo.GetCultureInfo("es-CR");
+}
+
+<section class="panel-conductor">
+    @if (TempData["MensajeExito"] is string mensajeExito)
+    {
+        <div class="alerta alerta--exito" role="alert">@mensajeExito</div>
+    }
+    @if (TempData["MensajeError"] is string mensajeError)
+    {
+        <div class="alerta alerta--error" role="alert">@mensajeError</div>
+    }
+
+    <h1>Hola, @Model.NombreCompleto</h1>
+
+    <section class="panel-conductor__kpis" aria-label="Resumen de cobros">
+        <article class="panel-conductor__kpi">
+            <h2>Cobros de hoy</h2>
+            <p>@Model.CobrosHoy</p>
+        </article>
+        <article class="panel-conductor__kpi">
+            <h2>Recaudado hoy</h2>
+            <p>@Model.RecaudadoHoy.ToString("C2", culturaMoneda)</p>
+        </article>
+        <article class="panel-conductor__kpi">
+            <h2>Pendientes</h2>
+            <p>@Model.Pendientes</p>
+        </article>
+    </section>
+
+    <nav class="panel-conductor__acciones" aria-label="Acciones de cobros">
+        <a asp-controller="Conductor" asp-action="CrearCobro" class="boton boton--primario boton-enlace">Crear cobro</a>
+    </nav>
+
+    <section aria-labelledby="ultimos-cobros">
+        <div class="panel-conductor__encabezado-lista">
+            <h2 id="ultimos-cobros">Últimos cobros</h2>
+            <a asp-controller="Conductor" asp-action="MisCobros">Ver todos</a>
+        </div>
+
+        @if (Model.UltimosCobros.Count == 0)
+        {
+            <p class="panel-conductor__vacio">Aún no tienes cobros registrados.</p>
+        }
+        else
+        {
+            <div class="tabla-contenedor">
+                <table class="tabla-movimientos">
+                    <thead>
+                        <tr>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Código</th>
+                            <th scope="col">Descripción</th>
+                            <th scope="col">Monto</th>
+                            <th scope="col">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var cobro in Model.UltimosCobros)
+                        {
+                            var claseEstado = cobro.Estado switch
+                            {
+                                EstadoCobro.Pendiente => "estado-cobro--pendiente",
+                                EstadoCobro.Pagado => "estado-cobro--pagado",
+                                EstadoCobro.Validado => "estado-cobro--validado",
+                                EstadoCobro.Expirado => "estado-cobro--expirado",
+                                EstadoCobro.Cancelado => "estado-cobro--cancelado",
+                                _ => "estado-cobro--expirado"
+                            };
+                            <tr>
+                                <td>@cobro.FechaCreacion.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@cobro.Codigo</td>
+                                <td>@cobro.Descripcion</td>
+                                <td>@cobro.Monto.ToString("C2", culturaMoneda)</td>
+                                <td><span class="estado-cobro @claseEstado">@cobro.Estado</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
 </section>

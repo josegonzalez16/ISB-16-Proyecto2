@@ -1,0 +1,21 @@
+@model RecargaViewModel
+
+@{
+    ViewData["Title"] = "Confirmar recarga";
+    var culturaMoneda = System.Globalization.CultureInfo.GetCultureInfo("es-CR");
+}
+
+<section class="tarjeta-auth">
+    <h1>Confirmar recarga</h1>
+
+    <p>Vas a recargar <strong>@Model.Monto.ToString("C2", culturaMoneda)</strong>.</p>
+    <p>Esta es una pasarela simulada; no se realizará ningún cobro con dinero real.</p>
+
+    <form asp-action="ConfirmarRecarga" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Monto" />
+
+        <button type="submit" name="decision" value="aprobar" class="boton boton--primario">Confirmar recarga</button>
+        <button type="submit" name="decision" value="rechazar" class="boton boton--secundario">Cancelar</button>
+    </form>
+</section>

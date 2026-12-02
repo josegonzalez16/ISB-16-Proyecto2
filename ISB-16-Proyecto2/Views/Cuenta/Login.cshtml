@@ -9,7 +9,8 @@
 
     <div asp-validation-summary="ModelOnly" class="resumen-errores"></div>
 
-    <form asp-controller="Cuenta" asp-action="Login" method="post">
+    <form action="/Cuenta/Login" method="post">
+        @Html.AntiForgeryToken()
         <div class="campo">
             <label asp-for="Correo"></label>
             <input asp-for="Correo" class="campo__input" placeholder="ana@ejemplo.com" />
@@ -18,7 +19,7 @@
 
         <div class="campo">
             <label asp-for="Contrasena"></label>
-            <input asp-for="Contrasena" class="campo__input" />
+            <input asp-for="Contrasena" type="password" autocomplete="current-password" class="campo__input" />
             <span asp-validation-for="Contrasena" class="campo__error"></span>
         </div>
 

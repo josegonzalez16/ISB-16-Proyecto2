@@ -94,26 +94,29 @@ namespace ISB_16_Proyecto2.Services
         public async Task<ResultadoAuth> IniciarSesionAsync(LoginViewModel modelo)
         {
             var resultado = new ResultadoAuth();
+            var usuario = await _gestorUsuarios.FindByEmailAsync(modelo.Correo);
 
-            var inicio = await _gestorSesion.PasswordSignInAsync(modelo.Correo, modelo.Contrasena, modelo.Recordarme, lockoutOnFailure: false);
+            if (usuario is null)
+            {
+                resultado.Errores.Add("Correo o contraseña incorrectos.");
+                return resultado;
+            }
+
+            var inicio = await _gestorSesion.PasswordSignInAsync(
+                usuario,
+                modelo.Contrasena,
+                modelo.Recordarme,
+                lockoutOnFailure: false);
+
             if (!inicio.Succeeded)
             {
                 resultado.Errores.Add("Correo o contraseña incorrectos.");
                 return resultado;
             }
-            else
-            {
-                var usuario = await _gestorUsuarios.FindByEmailAsync(modelo.Correo);
-                if (usuario is null)
-                {
-                    resultado.Errores.Add("No se pudo iniciar sesión. Intente nuevamente.");
-                    return resultado;
-                }
-                var roles = await _gestorUsuarios.GetRolesAsync(usuario);
-                resultado.Exito = true;
-                resultado.Rol = roles.FirstOrDefault();
-            }
 
+            var roles = await _gestorUsuarios.GetRolesAsync(usuario);
+            resultado.Exito = true;
+            resultado.Rol = roles.FirstOrDefault();
             return resultado;
         }
 

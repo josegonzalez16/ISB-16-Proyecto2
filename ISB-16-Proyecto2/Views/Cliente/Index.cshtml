@@ -1,4 +1,77 @@
-<section>
-    <h1>Panel del Cliente</h1>
-    <p>Sesión iniciada como @User.Identity?.Name.</p>
+@model PanelClienteViewModel
+
+@{
+    ViewData["Title"] = "Panel del cliente";
+    var culturaMoneda = System.Globalization.CultureInfo.GetCultureInfo("es-CR");
+}
+
+<section class="panel-cliente">
+    @if (TempData["MensajeExito"] is string mensajeExito)
+    {
+        <div class="alerta alerta--exito" role="alert">@mensajeExito</div>
+    }
+    @if (TempData["MensajeError"] is string mensajeError)
+    {
+        <div class="alerta alerta--error" role="alert">@mensajeError</div>
+    }
+
+    <h1>Hola, @Model.NombreCompleto</h1>
+
+    <div class="panel-cliente__resumen">
+        <section class="panel-cliente__saldo" aria-label="Saldo actual">
+            <h2>Saldo actual</h2>
+            <p>@Model.SaldoActual.ToString("C2", culturaMoneda)</p>
+        </section>
+        <nav class="panel-cliente__acciones" aria-label="Acciones de la cuenta">
+            <a asp-controller="Cliente" asp-action="Recargar" class="boton boton--primario boton-enlace">Recargar</a>
+            <a asp-controller="Cliente" asp-action="Pagar" class="boton boton--secundario boton-enlace">Pagar</a>
+        </nav>
+    </div>
+
+    <section aria-labelledby="ultimos-movimientos">
+        <h2 id="ultimos-movimientos">Últimos movimientos</h2>
+        @if (Model.UltimosMovimientos.Count == 0)
+        {
+            <p class="panel-cliente__vacio">Aún no tienes movimientos registrados.</p>
+        }
+        else
+        {
+            <div class="tabla-contenedor">
+                <table class="tabla-movimientos">
+                    <thead>
+                        <tr>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Tipo</th>
+                            <th scope="col">Descripción</th>
+                            <th scope="col">Monto</th>
+                            <th scope="col">Saldo resultante</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var movimiento in Model.UltimosMovimientos)
+                        {
+                            <tr>
+                                <td>@movimiento.Fecha.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@movimiento.Tipo</td>
+                                <td>@movimiento.Descripcion</td>
+                                @if (movimiento.Tipo == ISB_16_Proyecto2.Models.Enums.TipoMovimiento.Recarga)
+                                {
+                                    <td class="monto--positivo">+@Math.Abs(movimiento.Monto).ToString("C2", culturaMoneda)</td>
+                                }
+                                else if (movimiento.Tipo == ISB_16_Proyecto2.Models.Enums.TipoMovimiento.PagoRealizado)
+                                {
+                                    <td class="monto--negativo">-@Math.Abs(movimiento.Monto).ToString("C2", culturaMoneda)</td>
+                                }
+                                else
+                                {
+                                    <td>@movimiento.Monto.ToString("C2", culturaMoneda)</td>
+                                }
+                                <td>@movimiento.SaldoResultante.ToString("C2", culturaMoneda)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
 </section>

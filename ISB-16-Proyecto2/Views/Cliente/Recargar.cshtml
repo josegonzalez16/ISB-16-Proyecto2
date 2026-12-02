@@ -1,0 +1,29 @@
+@model RecargaViewModel
+
+@{
+    ViewData["Title"] = "Recargar saldo";
+}
+
+<section class="tarjeta-auth">
+    <h1>Recargar saldo</h1>
+
+    <form asp-action="Recargar" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="resumen-errores"></div>
+
+        <div class="campo">
+            <label asp-for="Monto"></label>
+            <input asp-for="Monto" type="number" step="0.01" class="campo__input" />
+            <span asp-validation-for="Monto" class="campo__error"></span>
+            <small>Rango permitido: 1.00 a 500.00 colones</small>
+        </div>
+
+        <button type="submit" class="boton boton--primario">Continuar</button>
+    </form>
+
+    <p>Modo de pruebas.</p>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
