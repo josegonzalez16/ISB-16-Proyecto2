@@ -30,6 +30,12 @@
         <article class="panel-conductor__kpi">
             <h2>Pendientes</h2>
             <p>@Model.Pendientes</p>
+            @if (Model.Pendientes > 0)
+            {
+                <a asp-controller="Conductor" asp-action="MisCobros" asp-route-estado="@EstadoCobro.Pendiente" class="boton boton--primario boton-enlace">
+                    Atender pendientes
+                </a>
+            }
         </article>
     </section>
 
@@ -55,9 +61,11 @@
                         <tr>
                             <th scope="col">Fecha</th>
                             <th scope="col">Código</th>
+                            <th scope="col">Cliente</th>
                             <th scope="col">Descripción</th>
                             <th scope="col">Monto</th>
                             <th scope="col">Estado</th>
+                            <th scope="col">Tiempo restante</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -75,9 +83,20 @@
                             <tr>
                                 <td>@cobro.FechaCreacion.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
                                 <td>@cobro.Codigo</td>
+                                <td>@(cobro.NombreCliente ?? "Esperando pago de un cliente")</td>
                                 <td>@cobro.Descripcion</td>
                                 <td>@cobro.Monto.ToString("C2", culturaMoneda)</td>
                                 <td><span class="estado-cobro @claseEstado">@cobro.Estado</span></td>
+                                <td>
+                                    @if (cobro.Estado == EstadoCobro.Pendiente)
+                                    {
+                                        <time data-expiracion="@DateTime.SpecifyKind(cobro.FechaExpiracion, DateTimeKind.Utc).ToString("O", System.Globalization.CultureInfo.InvariantCulture)">Calculando...</time>
+                                    }
+                                    else
+                                    {
+                                        <span>—</span>
+                                    }
+                                </td>
                             </tr>
                         }
                     </tbody>
@@ -86,3 +105,7 @@
         }
     </section>
 </section>
+
+@section Scripts {
+    <script src="~/js/site.js" asp-append-version="true"></script>
+}

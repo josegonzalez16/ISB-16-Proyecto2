@@ -102,6 +102,7 @@ namespace ISB_16_Proyecto2.Services
                 NombreConductor = cobro.Conductor!.NombreCompleto,
                 Descripcion = cobro.Descripcion,
                 Monto = cobro.Monto,
+                FechaExpiracion = cobro.FechaExpiracion,
                 SaldoActualCliente = cuenta.Saldo
             };
 

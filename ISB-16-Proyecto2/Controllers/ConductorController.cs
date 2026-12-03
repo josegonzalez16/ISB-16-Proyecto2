@@ -12,11 +12,16 @@ namespace ISB_16_Proyecto2.Controllers
     {
         private readonly ICobroService _cobroService;
         private readonly IPagoService _pagoService;
+        private readonly IReporteService _reporteService;
 
-        public ConductorController(ICobroService cobroService, IPagoService pagoService)
+        public ConductorController(
+            ICobroService cobroService,
+            IPagoService pagoService,
+            IReporteService reporteService)
         {
             _cobroService = cobroService;
             _pagoService = pagoService;
+            _reporteService = reporteService;
         }
 
         [HttpGet]
@@ -104,6 +109,26 @@ namespace ISB_16_Proyecto2.Controllers
             }
 
             return View(modelo);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Reportes(
+            DateTime? fechaDesde,
+            DateTime? fechaHasta,
+            AgrupacionPeriodo agrupacion = AgrupacionPeriodo.Dia)
+        {
+            var modelo = await _reporteService.ObtenerReportesAsync(
+                ObtenerUsuarioIdActual(), fechaDesde, fechaHasta, agrupacion);
+            return View(modelo);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ExportarCsv(DateTime? fechaDesde, DateTime? fechaHasta)
+        {
+            var bytesCsv = await _reporteService.GenerarCsvPagosRecibidosAsync(
+                ObtenerUsuarioIdActual(), fechaDesde, fechaHasta);
+            var nombreArchivo = $"reporte_pagos_{DateTime.Now:yyyyMMdd_HHmm}.csv";
+            return File(bytesCsv, "text/csv; charset=utf-8", nombreArchivo);
         }
 
         [HttpPost]

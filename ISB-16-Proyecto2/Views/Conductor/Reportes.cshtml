@@ -1,0 +1,152 @@
+@model ReportesConductorViewModel
+@using ISB_16_Proyecto2.Models.Enums
+
+@{
+    ViewData["Title"] = "Reportes de cobros";
+    var culturaMoneda = System.Globalization.CultureInfo.GetCultureInfo("es-CR");
+}
+
+<section class="reportes-conductor">
+    <h1>Reportes de cobros</h1>
+
+    <form asp-action="Reportes" method="get" class="filtros-reportes">
+        <div class="campo">
+            <label asp-for="FechaDesde">Desde</label>
+            <input asp-for="FechaDesde" type="date" class="campo__input" />
+        </div>
+        <div class="campo">
+            <label asp-for="FechaHasta">Hasta</label>
+            <input asp-for="FechaHasta" type="date" class="campo__input" />
+        </div>
+        <div class="campo">
+            <label asp-for="Agrupacion">Agrupación</label>
+            <select asp-for="Agrupacion" asp-items="Html.GetEnumSelectList<AgrupacionPeriodo>()" class="campo__input"></select>
+        </div>
+        <button type="submit" class="boton boton--primario">Consultar</button>
+    </form>
+
+    <div class="reportes-conductor__superior">
+        <section class="reporte-panel" aria-labelledby="cobros-por-estado">
+            <h2 id="cobros-por-estado">Cobros por estado</h2>
+            <div class="reporte-estados">
+                <article class="reporte-estado">
+                    <span class="estado-cobro estado-cobro--pendiente">Pendiente</span>
+                    <strong>@Model.CantidadPendientes</strong>
+                </article>
+                <article class="reporte-estado">
+                    <span class="estado-cobro estado-cobro--pagado">Pagado</span>
+                    <strong>@Model.CantidadPagados</strong>
+                </article>
+                <article class="reporte-estado">
+                    <span class="estado-cobro estado-cobro--validado">Validado</span>
+                    <strong>@Model.CantidadValidados</strong>
+                </article>
+                <article class="reporte-estado">
+                    <span class="estado-cobro estado-cobro--expirado">Expirado</span>
+                    <strong>@Model.CantidadExpirados</strong>
+                </article>
+                <article class="reporte-estado">
+                    <span class="estado-cobro estado-cobro--cancelado">Cancelado</span>
+                    <strong>@Model.CantidadCancelados</strong>
+                </article>
+            </div>
+        </section>
+
+        <section class="reporte-panel" aria-labelledby="ingresos-periodo">
+            <h2 id="ingresos-periodo">Ingresos por período</h2>
+            <p class="reporte-ingresos__total">@Model.TotalIngresosPeriodo.ToString("C2", culturaMoneda)</p>
+            @if (Model.IngresosPorPeriodo.Count == 0)
+            {
+                <p class="panel-conductor__vacio">No hay pagos recibidos en el período seleccionado.</p>
+            }
+            else
+            {
+                <div class="tabla-contenedor">
+                    <table class="tabla-movimientos tabla-movimientos--compacta">
+                        <thead>
+                            <tr>
+                                <th scope="col">Período</th>
+                                <th scope="col">Cantidad de pagos</th>
+                                <th scope="col">Total recaudado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ingreso in Model.IngresosPorPeriodo)
+                            {
+                                <tr>
+                                    <td>@ingreso.EtiquetaPeriodo</td>
+                                    <td>@ingreso.CantidadPagos</td>
+                                    <td>@ingreso.TotalRecaudado.ToString("C2", culturaMoneda)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+
+    <section class="reporte-panel reporte-pagos" aria-labelledby="pagos-recibidos">
+        <div class="panel-conductor__encabezado-lista">
+            <h2 id="pagos-recibidos">Detalle de pagos recibidos</h2>
+            <a asp-action="ExportarCsv"
+               asp-route-fechaDesde="@Model.FechaDesde.ToString("yyyy-MM-dd")"
+               asp-route-fechaHasta="@Model.FechaHasta.ToString("yyyy-MM-dd")"
+               class="boton boton--secundario boton-enlace">
+                Exportar CSV
+            </a>
+        </div>
+
+        @if (Model.PagosRecibidos.Count == 0)
+        {
+            <p class="panel-conductor__vacio">No hay pagos recibidos en el período seleccionado.</p>
+        }
+        else
+        {
+            <div class="tabla-contenedor">
+                <table class="tabla-movimientos">
+                    <thead>
+                        <tr>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Código</th>
+                            <th scope="col">Cliente</th>
+                            <th scope="col">Descripción</th>
+                            <th scope="col">Monto</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var pago in Model.PagosRecibidos)
+                        {
+                            var claseEstado = pago.Estado switch
+                            {
+                                EstadoCobro.Pagado => "estado--pagado",
+                                EstadoCobro.Validado => "estado--validado",
+                                _ => "estado-cobro--expirado"
+                            };
+                            <tr>
+                                <td>@pago.FechaPago.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@pago.Codigo</td>
+                                <td>@pago.NombreCliente</td>
+                                <td>@pago.Descripcion</td>
+                                <td>@pago.Monto.ToString("C2", culturaMoneda)</td>
+                                <td><span class="estado-cobro @claseEstado">@pago.Estado</span></td>
+                                <td>
+                                    @if (pago.Estado == EstadoCobro.Pagado)
+                                    {
+                                        <a asp-action="ValidarPago" asp-route-id="@pago.CobroId" class="boton boton--primario boton-enlace">Validar pago</a>
+                                    }
+                                    else
+                                    {
+                                        <span>—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</section>

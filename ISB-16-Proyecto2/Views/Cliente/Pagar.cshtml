@@ -47,6 +47,10 @@
                     <dd>@Model.DetalleCobro.SaldoActualCliente.ToString("C2", culturaMoneda)</dd>
                     <dt>Saldo después del pago</dt>
                     <dd>@Model.DetalleCobro.SaldoDespuesPago.ToString("C2", culturaMoneda)</dd>
+                    <dt>Tiempo restante del código</dt>
+                    <dd>
+                        <time data-expiracion="@DateTime.SpecifyKind(Model.DetalleCobro.FechaExpiracion, DateTimeKind.Utc).ToString("O", System.Globalization.CultureInfo.InvariantCulture)">Calculando...</time>
+                    </dd>
                 </dl>
 
                 @if (Model.DetalleCobro.TieneFondosSuficientes)
@@ -73,5 +77,6 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/pago.js" defer></script>
 }
