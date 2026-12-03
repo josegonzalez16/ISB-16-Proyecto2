@@ -1,0 +1,105 @@
+@model MisCobrosViewModel
+@using ISB_16_Proyecto2.Models.Enums
+
+@{
+    ViewData["Title"] = "Mis cobros";
+    var culturaMoneda = System.Globalization.CultureInfo.GetCultureInfo("es-CR");
+}
+
+<section class="panel-conductor">
+    @if (TempData["MensajeExito"] is string mensajeExito)
+    {
+        <div class="alerta alerta--exito" role="alert">@mensajeExito</div>
+    }
+    @if (TempData["MensajeError"] is string mensajeError)
+    {
+        <div class="alerta alerta--error" role="alert">@mensajeError</div>
+    }
+
+    <h1>Mis cobros</h1>
+
+    <form asp-controller="Conductor" asp-action="MisCobros" method="get" class="filtros-cobros">
+        <div class="campo">
+            <label asp-for="Estado">Estado</label>
+            <select asp-for="Estado" asp-items="Html.GetEnumSelectList<EstadoCobro>()" class="campo__input">
+                <option value="">Todos</option>
+            </select>
+        </div>
+        <div class="campo">
+            <label asp-for="FechaDesde">Fecha desde</label>
+            <input asp-for="FechaDesde" type="date" class="campo__input" />
+        </div>
+        <div class="campo">
+            <label asp-for="FechaHasta">Fecha hasta</label>
+            <input asp-for="FechaHasta" type="date" class="campo__input" />
+        </div>
+        <button type="submit" class="boton boton--primario">Filtrar</button>
+    </form>
+
+    @if (Model.Cobros.Count == 0)
+    {
+        <p class="panel-conductor__vacio">No se encontraron cobros para los filtros seleccionados.</p>
+    }
+    else
+    {
+        <div class="tabla-contenedor">
+            <table class="tabla-movimientos">
+                <thead>
+                    <tr>
+                        <th scope="col">Código</th>
+                        <th scope="col">Cliente</th>
+                        <th scope="col">Descripción</th>
+                        <th scope="col">Monto</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var cobro in Model.Cobros)
+                    {
+                        var claseEstado = cobro.Estado switch
+                        {
+                            EstadoCobro.Pendiente => "estado-cobro--pendiente",
+                            EstadoCobro.Pagado => "estado-cobro--pagado",
+                            EstadoCobro.Validado => "estado-cobro--validado",
+                            EstadoCobro.Expirado => "estado-cobro--expirado",
+                            EstadoCobro.Cancelado => "estado-cobro--cancelado",
+                            _ => "estado-cobro--expirado"
+                        };
+                        <tr>
+                            <td>@cobro.Codigo</td>
+                            <td>@(cobro.NombreCliente ?? "—")</td>
+                            <td>@cobro.Descripcion</td>
+                            <td>@cobro.Monto.ToString("C2", culturaMoneda)</td>
+                            <td><span class="estado-cobro @claseEstado">@cobro.Estado</span></td>
+                            <td>@cobro.FechaCreacion.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                @if (cobro.Estado == EstadoCobro.Pendiente)
+                                {
+                                    <form asp-controller="Conductor" asp-action="CancelarCobro" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@cobro.Id" />
+                                        <button type="submit" class="boton boton--secundario">Cancelar</button>
+                                    </form>
+                                }
+                                else if (cobro.Estado == EstadoCobro.Pagado)
+                                {
+                                    <a asp-action="ValidarPago" asp-route-id="@cobro.Id" class="boton boton--primario boton-enlace">Validar pago</a>
+                                }
+                                else if (cobro.Estado == EstadoCobro.Validado)
+                                {
+                                    <a asp-action="ValidarPago" asp-route-id="@cobro.Id" class="boton boton--secundario boton-enlace">Ver detalle</a>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

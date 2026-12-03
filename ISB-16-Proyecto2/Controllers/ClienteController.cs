@@ -9,10 +9,12 @@ namespace ISB_16_Proyecto2.Controllers
     public class ClienteController : Controller
     {
         private readonly IRecargaService _recargaService;
+        private readonly IPagoService _pagoService;
 
-        public ClienteController(IRecargaService recargaService)
+        public ClienteController(IRecargaService recargaService, IPagoService pagoService)
         {
             _recargaService = recargaService;
+            _pagoService = pagoService;
         }
 
         [HttpGet]
@@ -56,6 +58,42 @@ namespace ISB_16_Proyecto2.Controllers
             TempData[resultado.Exito ? "MensajeExito" : "MensajeError"] = resultado.Mensaje;
 
             return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public IActionResult Pagar()
+        {
+            return View(new PagarCodigoViewModel());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConsultarCodigo(PagarCodigoViewModel modelo)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View("Pagar", modelo);
+            }
+
+            var (resultado, detalle) = await _pagoService.ConsultarCodigoAsync(
+                ObtenerUsuarioIdActual(), modelo.Codigo);
+            if (!resultado.Exito)
+            {
+                ModelState.AddModelError(string.Empty, resultado.Mensaje ?? "No se pudo consultar el código.");
+                return View("Pagar", modelo);
+            }
+
+            modelo.DetalleCobro = detalle;
+            return View("Pagar", modelo);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConfirmarPago(string codigo)
+        {
+            var resultado = await _pagoService.EjecutarPagoAsync(ObtenerUsuarioIdActual(), codigo);
+            TempData[resultado.Exito ? "MensajeExito" : "MensajeError"] = resultado.Mensaje;
+            return RedirectToAction(nameof(Pagar));
         }
 
         [HttpGet]

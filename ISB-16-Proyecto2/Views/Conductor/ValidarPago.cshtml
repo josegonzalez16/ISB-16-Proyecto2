@@ -1,0 +1,64 @@
+@model ValidarPagoViewModel
+@using ISB_16_Proyecto2.Models.Enums
+
+@{
+    ViewData["Title"] = "Validar pago recibido";
+    var culturaMoneda = System.Globalization.CultureInfo.GetCultureInfo("es-CR");
+    var claseEstado = Model.Estado switch
+    {
+        EstadoCobro.Pagado => "estado-cobro--pagado",
+        EstadoCobro.Validado => "estado-cobro--validado",
+        _ => "estado-cobro--expirado"
+    };
+}
+
+<section class="validar-pago">
+    @if (TempData["MensajeExito"] is string mensajeExito)
+    {
+        <div class="alerta alerta--exito" role="alert">@mensajeExito</div>
+    }
+    @if (TempData["MensajeError"] is string mensajeError)
+    {
+        <div class="alerta alerta--error" role="alert">@mensajeError</div>
+    }
+
+    <article class="validar-pago__tarjeta">
+        <h1>Validar pago recibido</h1>
+        <dl class="validar-pago__detalle">
+            <dt>Código</dt>
+            <dd>@Model.Codigo</dd>
+            <dt>Cliente</dt>
+            <dd>@Model.NombreCliente</dd>
+            <dt>Descripción</dt>
+            <dd>@Model.Descripcion</dd>
+            <dt>Monto</dt>
+            <dd>@Model.Monto.ToString("C2", culturaMoneda)</dd>
+            <dt>Fecha de pago</dt>
+            <dd>@Model.FechaPago.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+            <dt>Estado</dt>
+            <dd><span class="estado-cobro @claseEstado">@Model.Estado</span></dd>
+            @if (Model.Estado == EstadoCobro.Validado && Model.FechaValidacion.HasValue)
+            {
+                <dt>Fecha de validación</dt>
+                <dd>@Model.FechaValidacion.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+            }
+        </dl>
+
+        @if (Model.Estado == EstadoCobro.Pagado)
+        {
+            <form asp-action="ConfirmarValidacion" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.CobroId" />
+                <button type="submit" class="boton boton--primario">Marcar como validado</button>
+            </form>
+        }
+        else if (Model.Estado == EstadoCobro.Validado)
+        {
+            <a asp-action="MisCobros" class="boton boton--secundario boton-enlace">Volver a Mis cobros</a>
+        }
+        else
+        {
+            <a asp-action="MisCobros" class="boton boton--secundario boton-enlace">Volver a Mis cobros</a>
+        }
+    </article>
+</section>

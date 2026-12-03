@@ -1,0 +1,77 @@
+@model PagarCodigoViewModel
+
+@{
+    ViewData["Title"] = "Pagar con código";
+    var culturaMoneda = System.Globalization.CultureInfo.GetCultureInfo("es-CR");
+}
+
+<section class="pago-cliente">
+    @if (TempData["MensajeExito"] is string mensajeExito)
+    {
+        <div class="alerta alerta--exito" role="alert">@mensajeExito</div>
+    }
+    @if (TempData["MensajeError"] is string mensajeError)
+    {
+        <div class="alerta alerta--error" role="alert">@mensajeError</div>
+    }
+
+    <h1>Pagar con código</h1>
+
+    <div class="pago-cliente__bloques">
+        <section class="pago-cliente__bloque" aria-labelledby="consultar-codigo">
+            <h2 id="consultar-codigo">Consultar código</h2>
+            <form asp-action="ConsultarCodigo" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="resumen-errores"></div>
+                <div class="campo">
+                    <label asp-for="Codigo"></label>
+                    <input asp-for="Codigo" maxlength="6" inputmode="numeric" autocomplete="one-time-code" class="campo__input" />
+                    <span asp-validation-for="Codigo" class="campo__error"></span>
+                </div>
+                <button type="submit" class="boton boton--primario">Consultar</button>
+            </form>
+        </section>
+
+        <section class="pago-cliente__bloque" aria-labelledby="confirmar-pago">
+            <h2 id="confirmar-pago">Confirmar pago</h2>
+            @if (Model.DetalleCobro is not null)
+            {
+                <dl class="pago-cliente__detalle">
+                    <dt>Conductor</dt>
+                    <dd>@Model.DetalleCobro.NombreConductor</dd>
+                    <dt>Descripción</dt>
+                    <dd>@Model.DetalleCobro.Descripcion</dd>
+                    <dt>Monto</dt>
+                    <dd>@Model.DetalleCobro.Monto.ToString("C2", culturaMoneda)</dd>
+                    <dt>Saldo actual</dt>
+                    <dd>@Model.DetalleCobro.SaldoActualCliente.ToString("C2", culturaMoneda)</dd>
+                    <dt>Saldo después del pago</dt>
+                    <dd>@Model.DetalleCobro.SaldoDespuesPago.ToString("C2", culturaMoneda)</dd>
+                </dl>
+
+                @if (Model.DetalleCobro.TieneFondosSuficientes)
+                {
+                    <form id="formConfirmarPago" asp-action="ConfirmarPago" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="codigo" value="@Model.DetalleCobro.Codigo" />
+                        <button type="submit" class="boton boton--primario">Confirmar pago</button>
+                    </form>
+                }
+                else
+                {
+                    <div class="alerta alerta--error" role="alert">Saldo insuficiente para realizar este pago.</div>
+                    <a asp-action="Recargar" class="boton boton--primario boton-enlace">Ir a recargar saldo</a>
+                }
+            }
+            else
+            {
+                <p class="panel-cliente__vacio">Consulta un código para ver los detalles del pago.</p>
+            }
+        </section>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/pago.js" defer></script>
+}

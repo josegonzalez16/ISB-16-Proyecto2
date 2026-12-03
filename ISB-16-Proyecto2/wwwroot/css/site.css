@@ -317,6 +317,63 @@ body {
     gap: 0.5rem 1rem;
 }
 
+.pago-cliente__bloques {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.pago-cliente__bloque,
+.validar-pago__tarjeta {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 1.5rem;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+.pago-cliente__bloque h2,
+.validar-pago__tarjeta h1 {
+    margin-top: 0;
+}
+
+.pago-cliente__detalle,
+.validar-pago__detalle {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem 1rem;
+    margin: 0 0 1.5rem;
+}
+
+.pago-cliente__detalle dt,
+.validar-pago__detalle dt {
+    font-weight: 700;
+}
+
+.pago-cliente__detalle dd,
+.validar-pago__detalle dd {
+    margin: 0 0 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+.validar-pago__tarjeta {
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+    .pago-cliente__bloques {
+        flex-direction: row;
+        align-items: flex-start;
+    }
+
+    .pago-cliente__detalle,
+    .validar-pago__detalle {
+        grid-template-columns: max-content minmax(0, 1fr);
+    }
+}
+
 .estado-cobro {
     display: inline-block;
     padding: 0.25rem 0.65rem;

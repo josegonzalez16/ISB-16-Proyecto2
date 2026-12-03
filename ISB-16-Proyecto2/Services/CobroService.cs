@@ -118,12 +118,23 @@ namespace ISB_16_Proyecto2.Services
                 Monto = monto,
                 Codigo = codigo,
                 FechaCreacion = fechaCreacion,
-                FechaExpiracion = fechaCreacion.AddHours(24),
+                FechaExpiracion = fechaCreacion.AddMinutes(2),
                 Estado = EstadoCobro.Pendiente
             };
 
             _contexto.Cobros.Add(cobro);
-            await _contexto.SaveChangesAsync();
+            try
+            {
+                await _contexto.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                return (new ResultadoOperacion
+                {
+                    Exito = false,
+                    Mensaje = "No se pudo crear el cobro. Inténtalo de nuevo más tarde."
+                }, null);
+            }
 
             return (new ResultadoOperacion
             {
@@ -181,7 +192,18 @@ namespace ISB_16_Proyecto2.Services
             }
 
             cobro.Estado = EstadoCobro.Cancelado;
-            await _contexto.SaveChangesAsync();
+            try
+            {
+                await _contexto.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                return new ResultadoOperacion
+                {
+                    Exito = false,
+                    Mensaje = "No se pudo cancelar el cobro. Inténtalo de nuevo más tarde."
+                };
+            }
 
             return new ResultadoOperacion
             {

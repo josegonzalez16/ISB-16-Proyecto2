@@ -5,5 +5,6 @@
         Recarga = 1,
         PagoRealizado = 2,
         CobroRealizado = 3,
+        CobroRecibido = 4,
     }
 }

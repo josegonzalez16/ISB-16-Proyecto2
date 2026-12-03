@@ -13,8 +13,10 @@
         EstadoCobro.Cancelado => "estado-cobro--cancelado",
         _ => "estado-cobro--expirado"
     };
-    var expiracionUtc = Model.CobroCreado?.FechaExpiracion.ToUniversalTime()
-        .ToString("O", System.Globalization.CultureInfo.InvariantCulture);
+    var expiracionUtc = Model.CobroCreado is null
+        ? null
+        : DateTime.SpecifyKind(Model.CobroCreado.FechaExpiracion, DateTimeKind.Utc)
+            .ToString("O", System.Globalization.CultureInfo.InvariantCulture);
 }
 
 <section class="flujo-cobro">

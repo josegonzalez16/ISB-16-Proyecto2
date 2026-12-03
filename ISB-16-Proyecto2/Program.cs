@@ -34,6 +34,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IRecargaService, RecargaService>();
 builder.Services.AddScoped<ICobroService, CobroService>();
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<IPagoService, PagoService>();
 
 var app = builder.Build();
 

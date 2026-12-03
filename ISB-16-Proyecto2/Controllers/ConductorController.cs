@@ -11,10 +11,12 @@ namespace ISB_16_Proyecto2.Controllers
     public class ConductorController : Controller
     {
         private readonly ICobroService _cobroService;
+        private readonly IPagoService _pagoService;
 
-        public ConductorController(ICobroService cobroService)
+        public ConductorController(ICobroService cobroService, IPagoService pagoService)
         {
             _cobroService = cobroService;
+            _pagoService = pagoService;
         }
 
         [HttpGet]
@@ -89,6 +91,28 @@ namespace ISB_16_Proyecto2.Controllers
             };
 
             return View(modelo);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ValidarPago(int id)
+        {
+            var modelo = await _pagoService.ObtenerCobroParaValidarAsync(ObtenerUsuarioIdActual(), id);
+            if (modelo is null)
+            {
+                TempData["MensajeError"] = "No se encontró el pago solicitado.";
+                return RedirectToAction(nameof(MisCobros));
+            }
+
+            return View(modelo);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConfirmarValidacion(int id)
+        {
+            var resultado = await _pagoService.ValidarPagoAsync(ObtenerUsuarioIdActual(), id);
+            TempData[resultado.Exito ? "MensajeExito" : "MensajeError"] = resultado.Mensaje;
+            return RedirectToAction(nameof(ValidarPago), new { id });
         }
 
         private string ObtenerUsuarioIdActual()
