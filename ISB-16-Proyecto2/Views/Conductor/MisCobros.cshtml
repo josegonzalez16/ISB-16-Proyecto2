@@ -68,13 +68,13 @@
                             _ => "estado-cobro--expirado"
                         };
                         <tr>
-                            <td>@cobro.Codigo</td>
-                            <td>@(cobro.NombreCliente ?? "—")</td>
-                            <td>@cobro.Descripcion</td>
-                            <td>@cobro.Monto.ToString("C2", culturaMoneda)</td>
-                            <td><span class="estado-cobro @claseEstado">@cobro.Estado</span></td>
-                            <td>@cobro.FechaCreacion.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
-                            <td>
+                            <td data-label="Código">@cobro.Codigo</td>
+                            <td data-label="Cliente">@(cobro.NombreCliente ?? "—")</td>
+                            <td data-label="Descripción">@cobro.Descripcion</td>
+                            <td data-label="Monto">@cobro.Monto.ToString("C2", culturaMoneda)</td>
+                            <td data-label="Estado"><span class="estado-cobro @claseEstado">@cobro.Estado</span></td>
+                            <td data-label="Fecha">@cobro.FechaCreacion.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td data-label="Acciones">
                                 @if (cobro.Estado == EstadoCobro.Pendiente)
                                 {
                                     <form asp-controller="Conductor" asp-action="CancelarCobro" method="post">

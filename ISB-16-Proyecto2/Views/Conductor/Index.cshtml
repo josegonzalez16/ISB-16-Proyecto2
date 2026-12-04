@@ -81,13 +81,13 @@
                                 _ => "estado-cobro--expirado"
                             };
                             <tr>
-                                <td>@cobro.FechaCreacion.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
-                                <td>@cobro.Codigo</td>
-                                <td>@(cobro.NombreCliente ?? "Esperando pago de un cliente")</td>
-                                <td>@cobro.Descripcion</td>
-                                <td>@cobro.Monto.ToString("C2", culturaMoneda)</td>
-                                <td><span class="estado-cobro @claseEstado">@cobro.Estado</span></td>
-                                <td>
+                                <td data-label="Fecha">@cobro.FechaCreacion.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                <td data-label="Código">@cobro.Codigo</td>
+                                <td data-label="Cliente">@(cobro.NombreCliente ?? (cobro.Estado == EstadoCobro.Pendiente ? "Esperando pago de un cliente" : string.Empty))</td>
+                                <td data-label="Descripción">@cobro.Descripcion</td>
+                                <td data-label="Monto">@cobro.Monto.ToString("C2", culturaMoneda)</td>
+                                <td data-label="Estado"><span class="estado-cobro @claseEstado">@cobro.Estado</span></td>
+                                <td data-label="Tiempo restante">
                                     @if (cobro.Estado == EstadoCobro.Pendiente)
                                     {
                                         <time data-expiracion="@DateTime.SpecifyKind(cobro.FechaExpiracion, DateTimeKind.Utc).ToString("O", System.Globalization.CultureInfo.InvariantCulture)">Calculando...</time>

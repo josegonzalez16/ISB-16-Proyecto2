@@ -29,22 +29,22 @@
                     @foreach (var movimiento in Model)
                     {
                         <tr>
-                            <td>@movimiento.Fecha.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
-                            <td>@movimiento.Tipo</td>
-                            <td>@movimiento.Descripcion</td>
+                            <td data-label="Fecha">@movimiento.Fecha.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td data-label="Tipo">@movimiento.Tipo</td>
+                            <td data-label="Descripción">@movimiento.Descripcion</td>
                             @if (movimiento.Tipo == ISB_16_Proyecto2.Models.Enums.TipoMovimiento.Recarga)
                             {
-                                <td class="monto--positivo">+@Math.Abs(movimiento.Monto).ToString("C2", culturaMoneda)</td>
+                                <td data-label="Monto" class="monto--positivo">+@Math.Abs(movimiento.Monto).ToString("C2", culturaMoneda)</td>
                             }
                             else if (movimiento.Tipo == ISB_16_Proyecto2.Models.Enums.TipoMovimiento.PagoRealizado)
                             {
-                                <td class="monto--negativo">-@Math.Abs(movimiento.Monto).ToString("C2", culturaMoneda)</td>
+                                <td data-label="Monto" class="monto--negativo">-@Math.Abs(movimiento.Monto).ToString("C2", culturaMoneda)</td>
                             }
                             else
                             {
-                                <td>@movimiento.Monto.ToString("C2", culturaMoneda)</td>
+                                <td data-label="Monto">@movimiento.Monto.ToString("C2", culturaMoneda)</td>
                             }
-                            <td>@movimiento.SaldoResultante.ToString("C2", culturaMoneda)</td>
+                            <td data-label="Saldo resultante">@movimiento.SaldoResultante.ToString("C2", culturaMoneda)</td>
                         </tr>
                     }
                 </tbody>

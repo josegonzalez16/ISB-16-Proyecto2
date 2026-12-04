@@ -74,9 +74,9 @@
                             @foreach (var ingreso in Model.IngresosPorPeriodo)
                             {
                                 <tr>
-                                    <td>@ingreso.EtiquetaPeriodo</td>
-                                    <td>@ingreso.CantidadPagos</td>
-                                    <td>@ingreso.TotalRecaudado.ToString("C2", culturaMoneda)</td>
+                                    <td data-label="Período">@ingreso.EtiquetaPeriodo</td>
+                                    <td data-label="Cantidad de pagos">@ingreso.CantidadPagos</td>
+                                    <td data-label="Total recaudado">@ingreso.TotalRecaudado.ToString("C2", culturaMoneda)</td>
                                 </tr>
                             }
                         </tbody>
@@ -126,13 +126,13 @@
                                 _ => "estado-cobro--expirado"
                             };
                             <tr>
-                                <td>@pago.FechaPago.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
-                                <td>@pago.Codigo</td>
-                                <td>@pago.NombreCliente</td>
-                                <td>@pago.Descripcion</td>
-                                <td>@pago.Monto.ToString("C2", culturaMoneda)</td>
-                                <td><span class="estado-cobro @claseEstado">@pago.Estado</span></td>
-                                <td>
+                                <td data-label="Fecha">@pago.FechaPago.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                <td data-label="Código">@pago.Codigo</td>
+                                <td data-label="Cliente">@pago.NombreCliente</td>
+                                <td data-label="Descripción">@pago.Descripcion</td>
+                                <td data-label="Monto">@pago.Monto.ToString("C2", culturaMoneda)</td>
+                                <td data-label="Estado"><span class="estado-cobro @claseEstado">@pago.Estado</span></td>
+                                <td data-label="Acciones">
                                     @if (pago.Estado == EstadoCobro.Pagado)
                                     {
                                         <a asp-action="ValidarPago" asp-route-id="@pago.CobroId" class="boton boton--primario boton-enlace">Validar pago</a>
